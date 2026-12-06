@@ -93,7 +93,7 @@ nav.tabs svg{width:24px;height:24px}
 .gl{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:12px 2px;font:inherit;color:var(--ink)}.gl b{display:block}.gl span{color:var(--mut);font-size:14px}
 .x.back[disabled]{opacity:.25}
 .lvsw{display:flex;gap:6px;background:var(--soft);padding:5px;border-radius:14px;margin:0 0 12px}.lvsw button{flex:1;border:0;border-radius:10px;padding:11px 6px;font:inherit;font-weight:800;background:none;color:var(--mut)}.lvsw button.on{background:var(--bg);color:var(--ink);box-shadow:0 2px 0 var(--line)}
-.cmp{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 14px}@media(min-width:520px){.cmp{grid-template-columns:1fr 1fr}}.cmpc{border:2px solid;border-radius:14px;padding:8px;background:var(--soft)}.cmpc.y{border-color:var(--up)}.cmpc.n{border-color:var(--dn)}.cmpc b{display:block;font-size:13px}.cmpc.y b{color:var(--up)}.cmpc.n b{color:var(--dn)}.cmpc svg{display:block;width:100%;height:auto}.cmpc span{display:block;font-size:14px;margin-top:4px}
+.cmp{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 14px}@media(min-width:520px){.cmp{grid-template-columns:1fr 1fr}}.cmpc{border:2px solid;border-radius:14px;padding:8px;background:var(--soft)}.cmpc.y{border-color:var(--up)}.cmpc.n{border-color:var(--dn)}.cmpc b{display:block;font-size:13px}.cmpc.y b{color:var(--up)}.cmpc.n b{color:var(--dn)}.cmpc svg{display:block;width:100%;height:auto}.cmpc.mx{border-color:var(--line)}.cmpc.mx b{color:inherit;font-size:15px}.mexp{margin:6px 0 10px;font-size:14px;line-height:1.4}.mexp>b{display:block;margin-bottom:4px}.mexp p{margin:0 0 6px}.cmpc span{display:block;font-size:14px;margin-top:4px}
 .steps{background:var(--soft);border-radius:14px;padding:12px 14px;margin:0 0 14px}.steps ol{margin:6px 0 0;padding-left:20px}.steps li{margin:4px 0;font-size:16px}
 .foot .in2{max-width:560px;margin:0 auto}
 .foot.good{background:var(--goodbg);border-color:transparent}
@@ -2042,6 +2042,47 @@ $("#main").onclick=e=>{if(e.target.id==="pl-new"){S.placed=1;S.level="new";save(
  const i=+n.dataset.i;if(!unlocked(i)){nope(n);toast(lessons[i].li===0?"Qua bài kiểm tra unit trước để mở":"Học bài trước để mở");return}startLesson(i)};
 
 /* ---------- charts ---------- */
+const MEXP={
+"Nến xanh (bullish)":"Giá đóng cửa cao hơn giá mở cửa. Trong cây nến đó, người mua thắng.",
+"Nến đỏ (bearish)":"Giá đóng cửa thấp hơn giá mở cửa. Trong cây nến đó, người bán thắng.",
+"Doji":"Mở và đóng gần bằng nhau, thân rất nhỏ. Hai bên hòa nhau, thị trường đang lưỡng lự.",
+"Hammer":"Thân nhỏ ở trên, râu dưới dài. Giá bị bán xuống sâu rồi được mua lên lại. Có ý nghĩa khi nằm ở hỗ trợ, sau một nhịp giảm.",
+"Shooting star":"Thân nhỏ ở dưới, râu trên dài. Giá bị đẩy lên cao rồi bị bán xuống lại. Có ý nghĩa khi nằm ở kháng cự, sau một nhịp tăng.",
+"Marubozu tăng":"Nến xanh thân dài, gần như không có râu. Người mua mạnh từ đầu tới cuối cây nến.",
+"Bullish engulfing":"Nến xanh thân to trùm hết thân nến đỏ trước đó. Người mua giành lại quyền. Đáng chú ý ở hỗ trợ.",
+"Bearish engulfing":"Nến đỏ thân to trùm hết thân nến xanh trước đó. Người bán giành lại quyền. Đáng chú ý ở kháng cự.",
+"Inside bar":"Cây nến nằm gọn trong cây nến trước (đỉnh thấp hơn, đáy cao hơn). Thị trường nghỉ, chờ phá lên hoặc phá xuống.",
+"Tweezer bottom":"Hai nến có đáy gần bằng nhau. Giá thử xuống mức đó hai lần mà không xuống thêm được, nên mức đó là hỗ trợ.",
+"Morning star":"Cụm 3 nến ở cuối nhịp giảm: nến đỏ dài, một nến nhỏ (lưỡng lự), rồi nến xanh dài. Cho thấy giá có thể quay lên. Đáng tin hơn khi ở hỗ trợ.",
+"Evening star":"Cụm 3 nến ở cuối nhịp tăng: nến xanh dài, một nến nhỏ (lưỡng lự), rồi nến đỏ dài. Cho thấy giá có thể quay xuống. Đáng tin hơn khi ở kháng cự.",
+"Three white soldiers":"Ba nến xanh liên tiếp, mỗi cây đóng cửa cao hơn cây trước. Người mua mạnh và đều, xu hướng tăng đang khỏe.",
+"Three black crows":"Ba nến đỏ liên tiếp, mỗi cây đóng cửa thấp hơn cây trước. Người bán mạnh và đều, xu hướng giảm đang khỏe.",
+"Uptrend":"Xu hướng tăng: đỉnh sau cao hơn đỉnh trước, đáy sau cao hơn đáy trước.",
+"Downtrend":"Xu hướng giảm: đỉnh sau thấp hơn đỉnh trước, đáy sau thấp hơn đáy trước.",
+"Giằng co":"Giá lên xuống lộn xộn, không có hướng rõ. Thường nên đứng ngoài.",
+"Tăng (HH, HL)":"Đỉnh cao hơn (HH) và đáy cao hơn (HL): xu hướng tăng.",
+"Giảm (LH, LL)":"Đỉnh thấp hơn (LH) và đáy thấp hơn (LL): xu hướng giảm.",
+"Đi ngang (range)":"Giá chạy qua lại giữa một trần và một sàn khá rõ.",
+"Giằng co, xu hướng yếu":"Giá lộn xộn, đỉnh đáy không theo thứ tự rõ ràng. Xu hướng yếu, dễ bị đảo.",
+"Gap up":"Giá mở cửa cao hơn hẳn giá đóng cửa hôm trước, để lại một khoảng trống bên dưới.",
+"Gap down":"Giá mở cửa thấp hơn hẳn giá đóng cửa hôm trước, để lại một khoảng trống bên trên.",
+"Gap up rồi lấp gap":"Mở cửa nhảy lên, rồi giá quay xuống lấp lại khoảng trống. Lực mua lúc mở cửa không giữ được.",
+"Phá thật, volume lớn":"Giá vượt mức và volume tăng mạnh: nhiều người tham gia, cú phá đáng tin hơn.",
+"Phá giả, volume nhỏ":"Giá vượt mức nhưng volume nhỏ: ít người theo, dễ quay lại (phá giả).",
+"Volume lớn tại hỗ trợ":"Volume tăng vọt khi giá chạm hỗ trợ: người mua lớn có thể đang vào đỡ giá.",
+"Nhịp hồi volume thấp":"Giá hồi lại nhưng volume nhỏ: chỉ là nghỉ ngơi, xu hướng chính có thể tiếp tục.",
+"Rising wedge":"Nêm tăng: giá đi lên nhưng hai đường ép lại gần nhau, lực mua yếu dần. Hay bị phá xuống. Chỉ short sau khi nêm bị phá.",
+"Falling wedge":"Nêm giảm: giá đi xuống nhưng hai đường ép lại, lực bán yếu dần. Hay bị phá lên.",
+"Bearish divergence":"Phân kỳ giảm: giá làm đỉnh cao hơn nhưng RSI làm đỉnh thấp hơn. Lực tăng đang yếu đi.",
+"Bullish divergence":"Phân kỳ tăng: giá làm đáy thấp hơn nhưng RSI làm đáy cao hơn. Lực giảm đang yếu đi.",
+"Long 5/5: đẹp":"Đủ 5 yếu tố cùng ủng hộ lệnh mua: xu hướng, hỗ trợ, nến, volume, RSI.",
+"Short 5/5: đẹp":"Đủ 5 yếu tố cùng ủng hộ lệnh bán: xu hướng, kháng cự, nến, volume, RSI.",
+"Long 2/5: bỏ qua":"Chỉ 2 yếu tố ủng hộ. Chưa đủ, bỏ qua lệnh này.",
+"0-1/5: bỏ qua":"Gần như không có yếu tố nào ủng hộ. Không vào lệnh.",
+"FBL":"Phá giả: giá vượt qua một mức rồi đóng cửa quay lại bên trong. Người phá theo bị kẹt.",
+"FBR":"Phá giả, rồi giá quay lại test mức đó lần nữa và giảm tiếp.",
+"Breakout thật":"Giá vượt mức, đóng cửa bên ngoài và đi tiếp, thường có volume lớn."
+};
 const VN={"Long lower wick": "Râu dưới dài", "Resistance": "Kháng cự", "Support": "Hỗ trợ", "Target": "Mục tiêu", "Entry": "Giá vào", "Stop": "Stop", "False break": "Phá giả", "Retest": "Test lại", "Level": "Mức giá", "Break down": "Phá xuống", "Hammer": "Búa (hammer)", "Shooting star": "Sao băng", "Bullish engulfing": "Nhấn chìm tăng", "Bearish engulfing": "Nhấn chìm giảm", "Mother": "Nến mẹ", "Inside": "Nến con", "Same low": "Đáy bằng nhau", "Range high": "Đỉnh range", "Range low": "Đáy range", "Last HL": "HL gần nhất", "Pullback": "Nhịp hồi", "Gap up": "Gap tăng", "Gap down": "Gap giảm", "Prior close": "Đóng cửa hôm qua", "Gap filled": "Đã lấp gap", "Buy stop": "Lệnh buy stop", "Signal bar": "Nến tín hiệu", "Test": "Test lại", "Old level": "Mức cũ", "OR high": "Đỉnh OR", "OR low": "Đáy OR", "Support zone": "Vùng hỗ trợ", "Bounce off floor": "Bật lên từ sàn", "No level here": "Không có mức nào", "Up": "Tăng", "Down": "Giảm", "Earlier": "Cũ hơn", "Latest": "Mới nhất", "Buy": "Mua", "Sell": "Bán", "Buy back": "Mua lại", "Weak: 1 touch": "Yếu: chạm 1 lần", "Close below": "Đóng cửa dưới", "Close 1": "Close cây 1", "Big volume, small move": "Volume lớn, giá đi ít", "Sellers win": "Phe bán thắng", "Small volume dip": "Giảm nhẹ, volume nhỏ", "Last LH": "LH gần nhất", "Prior high": "Đỉnh cây trước", "Prior low": "Đáy cây trước", "Prior bar": "Cây trước", "Swing high": "Đỉnh sóng", "Swing low": "Đáy sóng", "Weekly: downtrend": "Khung tuần: giảm", "Daily: uptrend": "Khung ngày: tăng", "Weekly trendline": "Trendline khung tuần", "Bounce": "Bật lên", "Sup → Res": "Sàn → Trần", "Sup": "Sàn", "Res": "Trần", "Stops at 61.8%": "Dừng ở 61.8%", "Yesterday low": "Đáy hôm qua", "Yesterday high": "Đỉnh hôm qua", "Holds": "Giữ được", "Closes below": "Đóng cửa dưới", "Break + hold": "Phá + giữ", "Break fails": "Phá thất bại", "Breaks": "Thủng", "Tight, small pullbacks": "Đi ngang chặt, lùi ít", "Break": "Phá lên", "Deep drop": "Lùi sâu", "Breakout": "Phá lên", "Breakdown": "Phá xuống", "1st": "Lần 1", "2nd": "Lần 2", "3rd": "Lần 3", "4th": "Lần 4", "Old res = support": "Trần cũ = sàn", "Buy zone": "Vùng mua", "Short here?": "Short ở đây?", "Rejection": "Từ chối", "Follow-through": "Xác nhận", "Closes above": "Đóng cửa trên", "Weak volume at the top": "Volume yếu ở đỉnh", "Big candle + big volume": "Nến to + volume lớn", "Drop": "Rơi", "Small, mixed": "Nhỏ, xen màu", "Long wick": "Râu dài", "Still big candles": "Nến vẫn to", "No follow-through": "Không xác nhận", "Wick": "Râu", "Wick swallowed": "Râu bị nuốt", "Swing low ": "Đáy sóng", "WRB open": "Giá mở cửa WRB", "Close below open": "Đóng dưới giá mở"},tr=t=>t&&VN[t]||t;
 const COL={b:"#2563eb",r:"#e5484d",g:"#12a150",k:"#7b8490",o:"#e07a00"};
 function thumb(k){const sp=C[k];if(!sp)return"";return chart({...sp,marks:[],lines:(sp.lines||[]).map(l=>({...l,l:""})),zones:(sp.zones||[]).map(z=>({...z,l:""})),segs:(sp.anat?undefined:sp.segs)})}
@@ -2106,6 +2147,7 @@ function startLesson(i){
  const n=cards.length,m=qs.length,base=Math.floor(m/n),extra=m%n;let p=0;
  cards.forEach((c,ci)=>{items.push({type:"learn",...c,num:ci+1,of:n});const k=base+(ci<extra?1:0);for(let j=0;j<k;j++)items.push({...qs[p++],quick:true})});
  while(p<m)items.push(qs[p++]);
+ for(let j=items.length-1;j>=0;j--){const t=items[j];if(t.type==="match"&&!t.txt)items.splice(j,0,{type:"learn",rv:1,h:"Ôn lại trước khi ghép",p:"Xem lại từng hình và ý nghĩa của nó. Bấm tiếp tục để bắt đầu ghép.",mx:t.pairs})}
  L=newL({mode:"lesson",idx:i,title:x.l.t,col:x.u.col,items});openLesson();
 }
 function startTest(ui){
@@ -2140,8 +2182,8 @@ function drawItem(){
   body=`<div class="kicker">${it.retry?"Thử lại bài ghép":"Bài ghép: chạm một ô bên trái, rồi chạm ô đúng bên phải"}</div><h1 class="q">${it.q}</h1>${it.ch?`<div class="chart">${chart(it.ch)}</div>`:""}<div class="mgrid"><div class="mcol">${it.L.map(i=>`<button class="mc${it.txt?"":" pic"}" data-l="${i}">${it.txt?it.pairs[i][0]:thumb(it.pairs[i][0])}</button>`).join("")}</div><div class="mcol">${it.R.map(i=>`<button class="mc" data-r="${i}">${it.pairs[i][1]}</button>`).join("")}</div></div>`;
   foot=`<button class="btn" disabled>Ghép hết các cặp</button>`;
  }else if(it.type==="learn"){
-  body=`<div class="kicker" style="color:${L.col}">Kiến thức ${it.num}/${it.of}</div><h1 class="q">${lk(it.h)}</h1><p class="learnp">${lk(it.p)}</p>${it.ch?`<div class="chart">${chart(it.ch)}</div>`:""}${it.cmp?`<div class="cmp">${it.cmp.map(([k,t,g,tg])=>`<div class="cmpc ${g?"y":"n"}"><b>${tg||(g?"ĐÚNG":"KHÔNG PHẢI")}</b>${chart(k)}<span>${lk(t)}</span></div>`).join("")}</div>`:""}${it.steps?`<div class="steps"><b>Cây nến đang nói gì?</b><ol>${it.steps.map(x=>`<li>${lk(x)}</li>`).join("")}</ol></div>`:""}`;
-  foot=`<button class="btn" id="next">Đã hiểu, kiểm tra ngay</button>`;
+  body=`<div class="kicker" style="color:${L.col}">${it.rv?"Ôn lại":`Kiến thức ${it.num}/${it.of}`}</div><h1 class="q">${lk(it.h)}</h1><p class="learnp">${lk(it.p)}</p>${it.ch?`<div class="chart">${chart(it.ch)}</div>`:""}${it.cmp?`<div class="cmp">${it.cmp.map(([k,t,g,tg])=>`<div class="cmpc ${g?"y":"n"}"><b>${tg||(g?"ĐÚNG":"KHÔNG PHẢI")}</b>${chart(k)}<span>${lk(t)}</span></div>`).join("")}</div>`:""}${it.mx?`<div class="cmp">${it.mx.map(([k,n])=>`<div class="cmpc mx"><b>${n}</b>${chart(k)}<span>${lk(MEXP[n]||"")}</span></div>`).join("")}</div>`:""}${it.steps?`<div class="steps"><b>Cây nến đang nói gì?</b><ol>${it.steps.map(x=>`<li>${lk(x)}</li>`).join("")}</ol></div>`:""}`;
+  foot=`<button class="btn" id="next">${it.rv?"Đã xem, bắt đầu ghép":"Đã hiểu, kiểm tra ngay"}</button>`;
  }else{
   const kick=it.retry?"Thử lại câu này":(L.mode==="test"||L.mode==="place")?`Câu ${L.pos+1}/${L.items.length}`:it.quick?"Kiểm tra nhanh":(it.tf?"Đúng hay sai?":"Chọn câu trả lời đúng");
   body=`<div class="kicker">${kick}</div><h1 class="q">${lk(it.q)}</h1>${it.ch?`<div class="chart">${chart(it.ch)}</div>`:(!it.oc&&it.wc?`<div class="chart">${qpic(it.wc)}</div>`:"")}<div class="opts${it.tf?" tf":""}${it.oc?" pics":""}">${it.o.map((o,i)=>`<button class="opt${it.oc?" pic":""}" data-o="${i}">${it.oc?chart(it.oc[i]):""}${it.oc?`<span>Hình ${"ABCD"[i]}</span>`:o}</button>`).join("")}</div>`;
@@ -2200,7 +2242,7 @@ function matchDone(it){
  else{L.wrong++;L.combo=0;if(!S.miss.includes(it.qid))S.miss.push(it.qid);if(!it.retry&&L.mode==="lesson"&&it.miss>=2)L.items.push({...prepQ(qRaw(it.qid),it.qid),retry:true})}
  const cb=$("#combo");cb.innerHTML=comboHtml();
  const f=$("#foot");f.className="foot "+(ok?"good":"bad");
- f.innerHTML=`<div class="in2"><p class="fb">${ok?"Ghép đúng hết, không sai lần nào!":`Xong, nhưng sai ${it.miss} lần`}</p><p class="why">${extra}${ok?"Mắt em đang quen dần với chart rồi đó.":(L.mode==="lesson"&&it.miss>=2&&!it.retry?"Bài ghép này sẽ làm lại cuối bài.":"Bài ghép này sẽ quay lại trong phần Ôn tập.")}</p><button class="btn ${ok?"good":"bad"}" id="next">Tiếp tục</button></div>`;
+ f.innerHTML=`<div class="in2"><p class="fb">${ok?"Ghép đúng hết, không sai lần nào!":`Xong, nhưng sai ${it.miss} lần`}</p><p class="why">${extra}${ok?"Mắt em đang quen dần với chart rồi đó.":(L.mode==="lesson"&&it.miss>=2&&!it.retry?"Bài ghép này sẽ làm lại cuối bài.":"Bài ghép này sẽ quay lại trong phần Ôn tập.")}</p><div class="mexp"><b>Ý nghĩa từng cặp</b>${it.pairs.map(([a,b])=>`<p><b>${it.txt?a:b}</b>: ${lk(it.txt?b:(MEXP[b]||""))}</p>`).join("")}</div><button class="btn ${ok?"good":"bad"}" id="next">Tiếp tục</button></div>`;
  it.fbCls=f.className;it.fbHtml=f.innerHTML;
  $("#next").onclick=advance;$("#next").focus();
 }
