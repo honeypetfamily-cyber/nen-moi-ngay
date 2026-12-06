@@ -1866,6 +1866,118 @@ for(const id in QCH){const [uid,li,qi]=id.split("-"),u=U.find(u=>u.id===uid),q=u
 
 </script>
 <script>
+// Nến Mỗi Ngày - content part 15: khi nào vào lệnh / khi nào KHÔNG vào với mẫu nến (MNQ)
+(function(){
+const C=window.C,U=window.UNITS;
+Object.assign(C,{
+// ĐẸP: hammer tại hỗ trợ, volume lớn, vào khi nến sau phá đỉnh hammer
+PGOOD:{c:[[21030,21034,21018,21020],[21020,21024,21002,21005],[21005,21010,20990,20993],[20993,20998,20972,20975],[20975,20980,20958,20961],[20960,20967,20946,20965],[20965,20978,20963,20976],[20976,20992,20972,20990],[20990,21004,20986,21001],[21001,21012,20997,21009]],
+ vol:[40,45,50,55,60,95,70,55,50,45],
+ zones:[{i2:4,y1:20950,y2:20958,i:0,l:"Hỗ trợ",col:"b"}],
+ lines:[{y:21010,l:"Mục tiêu 21010",col:"g"},{y:20968,l:"Giá vào 20968",col:"b"},{y:20945,l:"Stop 20945",col:"r"}],
+ marks:[{i:5,t:"Hammer",dn:true},{i:6,t:"Phá đỉnh: vào"}]},
+PGOODQ:{c:[[21030,21034,21018,21020],[21020,21024,21002,21005],[21005,21010,20990,20993],[20993,20998,20972,20975],[20975,20980,20958,20961],[20960,20967,20946,20965]],
+ vol:[40,45,50,55,60,95],zones:[{y1:20950,y2:20958,i:0,l:"Hỗ trợ",col:"b"}]},
+// XẤU: hammer giữa đường, không có mức giá nào
+PMID:{c:[[21000,21012,20994,21008],[21008,21014,20996,20999],[20999,21010,20993,21006],[21006,21011,20995,20998],[20998,21003,20985,21001],[21001,21006,20990,20993],[20993,21004,20990,21002],[21002,21008,20992,20995]],
+ vol:[50,48,52,47,50,49,46,50],marks:[{i:4,t:"Hammer giữa đường",dn:true}]},
+PMIDQ:{c:[[21000,21012,20994,21008],[21008,21014,20996,20999],[20999,21010,20993,21006],[21006,21011,20995,20998],[20998,21003,20985,21001]],vol:[50,48,52,47,50]},
+// XẤU: mẫu tăng đẹp nhưng ngay dưới kháng cự, không còn chỗ chạy
+PUNDER:{c:[[20990,20996,20982,20985],[20985,20990,20975,20978],[20978,20984,20970,20973],[20974,21002,20971,21000],[21000,21006,20992,20995],[20995,20999,20984,20987]],
+ vol:[45,50,52,80,60,55],
+ zones:[{i2:2,y1:21004,y2:21010,i:0,l:"Kháng cự",col:"r"}],
+ lines:[{y:21003,l:"Giá vào 21003",col:"b"},{y:20969,l:"Stop 20969",col:"r"}],
+ marks:[{i:3,t:"Bullish engulfing",dn:true},{i:4,t:"Đụng trần ngay"}]},
+PUNDERQ:{c:[[20990,20996,20982,20985],[20985,20990,20975,20978],[20978,20984,20970,20973],[20974,21002,20971,21000]],vol:[45,50,52,80],zones:[{y1:21004,y2:21010,i:0,l:"Kháng cự",col:"r"}]},
+// XẤU: hammer ngược xu hướng giảm mạnh, không có hỗ trợ
+PAGAINST:{c:[[21060,21062,21040,21042],[21042,21044,21020,21022],[21022,21024,20998,21000],[21000,21003,20980,20982],[20981,20986,20966,20984],[20984,20985,20960,20962],[20962,20964,20940,20942]],
+ vol:[60,65,70,72,55,75,80],marks:[{i:4,t:"Hammer",dn:true},{i:5,t:"Giảm tiếp"}]},
+PAGAINSTQ:{c:[[21060,21062,21040,21042],[21042,21044,21020,21022],[21022,21024,20998,21000],[21000,21003,20980,20982],[20981,20986,20966,20984]],vol:[60,65,70,72,55]},
+// ĐẸP: shooting star tại kháng cự, vào khi nến sau phá đáy
+PSHORT:{c:[[20940,20952,20936,20950],[20950,20966,20946,20963],[20963,20978,20959,20975],[20975,20988,20971,20985],[20986,21006,20983,20984],[20984,20985,20968,20970],[20970,20973,20955,20958],[20958,20961,20944,20947]],
+ vol:[40,45,50,55,90,70,55,50],
+ zones:[{i2:3,y1:20992,y2:21000,i:0,l:"Kháng cự",col:"r"}],
+ lines:[{y:21007,l:"Stop 21007",col:"r"},{y:20982,l:"Giá vào 20982",col:"b"},{y:20945,l:"Mục tiêu 20945",col:"g"}],
+ marks:[{i:4,t:"Shooting star"},{i:5,t:"Phá đáy: vào",dn:true}]},
+// XẤU: thị trường giằng co, nến nhỏ, volume nhỏ
+PCHOP:{c:[[21000,21004,20996,21002],[21002,21005,20997,20998],[20998,21003,20995,21001],[21001,21004,20994,20996],[20996,20999,20993,20997],[20997,21004,20995,21003],[21003,21005,20996,20998]],
+ vol:[30,28,31,29,27,30,28],marks:[{i:3,t:"Morning star?",dn:true}]},
+PCHOPQ:{c:[[21000,21004,20996,21002],[21002,21005,20997,20998],[20998,21003,20995,21001],[21001,21004,20994,20996],[20996,20999,20993,20997],[20997,21004,20995,21003]],vol:[30,28,31,29,27,30]},
+// CHỜ: hammer tại hỗ trợ nhưng nến sau không phá đỉnh -> chưa vào
+PWAIT:{c:[[21030,21034,21018,21020],[21020,21024,21002,21005],[21005,21010,20990,20993],[20993,20998,20972,20975],[20975,20980,20958,20961],[20960,20967,20946,20965],[20965,20966,20950,20952],[20952,20955,20936,20938]],
+ vol:[40,45,50,55,60,90,70,80],
+ zones:[{y1:20950,y2:20958,i:0,l:"Hỗ trợ",col:"b"}],
+ marks:[{i:5,t:"Hammer",dn:true},{i:6,t:"Không phá đỉnh"}]}
+});
+
+// ===== ví dụ vào/không vào cho từng bài mẫu nến =====
+Object.assign(C,{
+MGOOD:{c:[[20982,20996,20978,20992],[20992,20999,20981,20985],[20985,20998,20980,20994],[20994,20999,20983,20988],[20988,21000,20984,20999],[21000,21022,20999,21021],[21021,21029,21017,21027],[21027,21040,21024,21038],[21038,21052,21034,21050]],
+ vol:[40,38,42,39,45,100,70,60,55],zones:[{i2:4,y1:20997,y2:21001,i:0,l:"Kháng cự cũ",col:"r"}],
+ lines:[{y:21050,l:"Mục tiêu 21050",col:"g"},{y:21023,l:"Giá vào 21023",col:"b"},{y:20997,l:"Stop 20997",col:"r"}],
+ marks:[{i:5,t:"Nến tăng mạnh phá trần",dn:true}]},
+MBAD:{c:[[20940,20952,20938,20950],[20950,20963,20948,20961],[20961,20974,20959,20972],[20972,20985,20970,20983],[20983,20994,20981,20992],[20992,21012,20991,21010],[21010,21011,20990,20992],[20992,20995,20975,20978]],
+ vol:[45,48,50,52,55,85,80,70],zones:[{y1:21006,y2:21014,i:0,l:"Kháng cự",col:"r"}],
+ marks:[{i:5,t:"Đuổi vào trần",dn:true},{i:6,t:"Bị đạp xuống"}]},
+EGOOD:{c:[[21010,21013,20995,20997],[20997,21000,20982,20984],[20984,20987,20968,20970],[20968,20970,20952,20955],[20954,20975,20951,20973],[20973,20985,20970,20983],[20983,20996,20980,20994],[20994,21008,20990,21006]],
+ vol:[45,50,55,60,95,65,55,50],zones:[{i2:3,y1:20950,y2:20958,i:0,l:"Hỗ trợ",col:"b"}],
+ lines:[{y:21008,l:"Mục tiêu 21008",col:"g"},{y:20976,l:"Giá vào 20976",col:"b"},{y:20949,l:"Stop 20949",col:"r"}],
+ marks:[{i:4,t:"Bullish engulfing",dn:true},{i:5,t:"Phá đỉnh: vào"}]},
+IGOOD:{c:[[21000,21003,20984,20986],[20986,20989,20970,20972],[20972,20975,20955,20958],[20957,20976,20951,20973],[20972,20974,20963,20967],[20967,20986,20966,20984],[20984,20997,20981,20995]],
+ vol:[45,50,58,85,40,75,55],zones:[{i2:2,y1:20950,y2:20958,i:0,l:"Hỗ trợ",col:"b"}],
+ lines:[{y:20975,l:"Giá vào 20975",col:"b"},{y:20962,l:"Stop 20962",col:"r"}],
+ marks:[{i:4,t:"Inside bar",dn:true},{i:5,t:"Phá lên: vào"}]},
+IBAD:{c:[[21000,21006,20994,21003],[21003,21007,20995,20997],[20997,21005,20993,21002],[21001,21004,20996,20999],[20999,21006,20995,20996],[20996,21003,20993,21001]],
+ vol:[32,30,33,29,31,30],marks:[{i:3,t:"Inside bar giữa giằng co",dn:true}]},
+MSGOOD:{c:[[21010,21012,20995,20997],[20995,20997,20975,20977],[20977,20980,20962,20964],[20962,20964,20955,20960],[20961,20984,20959,20982],[20982,20992,20979,20990],[20990,21004,20987,21002]],
+ vol:[45,55,65,50,90,60,55],zones:[{i2:2,y1:20952,y2:20960,i:0,l:"Hỗ trợ",col:"b"}],
+ lines:[{y:20985,l:"Giá vào 20985",col:"b"},{y:20953,l:"Stop 20953",col:"r"}],
+ marks:[{i:3,t:"Morning star",dn:true},{i:5,t:"Phá đỉnh: vào"}]},
+SOLGOOD:{c:[[20985,20996,20981,20990],[20990,20998,20983,20986],[20986,20997,20982,20993],[20993,21008,20991,21006],[21006,21020,21004,21018],[21018,21031,21016,21029],[21029,21033,21022,21025],[21025,21040,21023,21038]],
+ vol:[40,38,42,70,75,80,45,60],zones:[{y1:20996,y2:21000,i:0,l:"Kháng cự cũ",col:"r"}],
+ marks:[{i:4,t:"3 nến xanh phá trần",dn:true},{i:6,t:"Chờ hồi rồi vào"}]},
+SOLBAD:{c:[[20950,20954,20940,20948],[20948,20966,20946,20964],[20964,20981,20962,20979],[20979,20997,20977,20995],[20995,20999,20980,20983],[20983,20986,20966,20969]],
+ vol:[40,60,65,70,75,70],zones:[{i2:2,y1:20996,y2:21004,i:0,l:"Kháng cự",col:"r"}],
+ marks:[{i:3,t:"3 nến xanh tới trần",dn:true},{i:4,t:"Quay đầu"}]}
+});
+const c1=U.find(u=>u.id==="c1").lessons;
+const steps=["Mẫu nến có nằm tại hỗ trợ hoặc kháng cự không?","Nến sau có xác nhận (phá đỉnh để long, phá đáy để short) không?","Stop ngoài mẫu nến, mục tiêu tới mức kế tiếp xa ít nhất bằng stop không?"];
+c1[0].learn.push({h:"Vào lệnh ở đâu với nến tăng mạnh?",p:"Nến tăng mạnh đóng cửa vượt trần là lý do để chú ý. Vào khi cây sau giữ được trên trần, stop dưới trần. Còn nến tăng mạnh lao thẳng vào kháng cự sau một chuỗi dài tăng là đuổi giá, rất dễ bị đạp xuống.",
+ cmp:[["MGOOD","Phá trần, cây sau giữ trên trần: vào long, stop dưới trần.",true,"ĐẸP: VÀO ĐƯỢC"],["MBAD","Tăng một mạch rồi nến to đâm vào kháng cự: đừng đuổi.",false,"XẤU: KHÔNG VÀO"]],steps});
+c1[1].learn.push({h:"Vào lệnh ở đâu với hammer, shooting star?",p:"Hammer chỉ có ý nghĩa tại hỗ trợ, shooting star tại kháng cự. Chờ cây sau phá đỉnh hammer (hoặc phá đáy shooting star) rồi mới vào. Stop ngoài râu.",
+ cmp:[["PGOOD","Hammer tại hỗ trợ, volume lớn, cây sau phá đỉnh: vào long 20968, stop 20945, mục tiêu 21010.",true,"ĐẸP: VÀO ĐƯỢC"],["PMID","Hammer giữa đường, không có mức giá: bỏ qua.",false,"XẤU: KHÔNG VÀO"],["PSHORT","Shooting star tại kháng cự, cây sau phá đáy: vào short.",true,"ĐẸP: VÀO ĐƯỢC"],["PAGAINST","Hammer giữa xu hướng giảm mạnh, không có hỗ trợ: giảm tiếp.",false,"XẤU: KHÔNG VÀO"]],steps});
+c1[2].learn.push({h:"Vào lệnh ở đâu với engulfing, inside bar?",p:"Bullish engulfing đáng chú ý tại hỗ trợ, bearish engulfing tại kháng cự. Inside bar tại mức giá: vào khi giá phá ra khỏi inside bar theo hướng bật khỏi mức. Giữa vùng giằng co hoặc ngay sát trần thì bỏ qua.",
+ cmp:[["EGOOD","Bullish engulfing tại hỗ trợ, cây sau phá đỉnh: vào 20976, stop 20949, mục tiêu 21008.",true,"ĐẸP: VÀO ĐƯỢC"],["PUNDER","Engulfing đẹp nhưng ngay dưới kháng cự: không còn chỗ chạy.",false,"XẤU: KHÔNG VÀO"],["IGOOD","Inside bar sau cây bật khỏi hỗ trợ, phá lên: vào, stop dưới inside bar.",true,"ĐẸP: VÀO ĐƯỢC"],["IBAD","Inside bar giữa vùng giằng co: phá lên hay xuống đều dễ là giả.",false,"XẤU: KHÔNG VÀO"]],steps});
+c1[3].learn.push({h:"Vào lệnh ở đâu với cụm 3 nến?",p:"Morning star đáng chú ý tại hỗ trợ, evening star tại kháng cự. Ba nến xanh (three white soldiers) phá qua trần là lực mua thật, nhưng chờ giá hồi nhẹ rồi vào, đừng đuổi. Ba nến xanh lao vào kháng cự thì không mua.",
+ cmp:[["MSGOOD","Morning star tại hỗ trợ, cây sau phá đỉnh: vào 20985, stop 20953.",true,"ĐẸP: VÀO ĐƯỢC"],["PCHOP","Giằng co, nến nhỏ, volume nhỏ: morning star không đáng tin.",false,"XẤU: KHÔNG VÀO"],["SOLGOOD","Ba nến xanh phá trần, chờ một cây hồi rồi vào.",true,"ĐẸP: VÀO ĐƯỢC"],["SOLBAD","Ba nến xanh chạy thẳng vào kháng cự: giá quay đầu.",false,"XẤU: KHÔNG VÀO"]],steps});
+c1[0].qs.push({q:"Hình nào là chỗ được vào long?",oc:["MGOOD","MBAD"],o:["MGOOD","MBAD"],a:0,w:"Hình A: nến mạnh phá trần và cây sau giữ được. Hình B: đuổi giá vào kháng cự sau chuỗi tăng dài.",wc:"MGOOD"});
+c1[1].qs.push({q:"Hình nào là chỗ được vào lệnh theo hammer?",oc:["PMID","PGOOD"],o:["PMID","PGOOD"],a:1,w:"Hammer phải nằm tại hỗ trợ và có cây sau phá đỉnh. Hammer giữa đường thì bỏ qua.",wc:"PGOOD"});
+c1[2].qs.push({q:"Hình nào là chỗ được vào lệnh?",oc:["IBAD","EGOOD"],o:["IBAD","EGOOD"],a:1,w:"Bullish engulfing tại hỗ trợ có cây xác nhận: vào được. Inside bar giữa vùng giằng co: bỏ qua.",wc:"EGOOD"});
+c1[3].qs.push({q:"Hình nào KHÔNG nên mua?",oc:["SOLGOOD","SOLBAD"],o:["SOLGOOD","SOLBAD"],a:1,w:"Ba nến xanh lao thẳng vào kháng cự là đuổi giá. Ba nến xanh phá qua trần rồi chờ hồi thì vào được.",wc:"SOLBAD"});
+const lessons=c1;
+lessons.push({t:"Khi nào vào lệnh, khi nào KHÔNG",learn:[
+ {h:"Thấy mẫu nến chưa phải là vào lệnh",p:"Mẫu nến chỉ là lý do để CHÚ Ý. Dữ liệu thật (SPY, QQQ khung 5 phút) cho thấy mẫu nến đứng một mình chỉ đúng khoảng 45-50%, gần như tung đồng xu. Nó chỉ có giá trị khi nằm đúng chỗ và có nến sau xác nhận.",ch:"PGOOD",
+  steps:["Ở ĐÂU? Mẫu nến phải nằm ngay tại hỗ trợ (để mua) hoặc kháng cự (để bán).","Nến có rõ không? Râu dài, thân rõ, volume lớn hơn các cây trước.","CHỜ xác nhận: long khi nến sau phá đỉnh nến tín hiệu, short khi phá đáy.","Stop đặt ngoài mẫu nến: dưới râu hammer (long), trên râu shooting star (short).","Mục tiêu ở mức giá kế tiếp, phải cách xa ít nhất bằng stop (1:1, tốt nhất 1:1.5 đến 1:2)."]},
+ {h:"Ví dụ ĐẸP trên MNQ: hammer tại hỗ trợ",p:"Giá giảm về vùng hỗ trợ 20950-20958. Hammer có râu dưới dài và volume lớn nhất. Cây sau phá đỉnh hammer, vào long ở 20968. Stop 20945 (23 điểm = 46$ mỗi hợp đồng MNQ). Mục tiêu 21010 (42 điểm = 84$). Tỷ lệ khoảng 1:1.8.",ch:"PGOOD"},
+ {h:"Có hammer nhưng CHƯA vào",p:"Hammer đẹp tại hỗ trợ, nhưng cây sau không phá được đỉnh hammer mà còn đóng cửa thấp hơn. Không có xác nhận thì không vào. Người vào sớm ngay khi thấy hammer đã thua.",ch:"PWAIT"},
+ {h:"Chỗ KHÔNG nên vào",p:"Bốn chỗ hay thua: giữa đường (không có mức giá), ngay dưới kháng cự (không còn chỗ chạy), ngược xu hướng mạnh, và lúc giằng co nến nhỏ volume nhỏ.",
+  cmp:[["PMID","Hammer giữa đường: không có hỗ trợ nào, chỉ là nến ngẫu nhiên.",false,"XẤU"],["PUNDER","Mẫu tăng đẹp nhưng ngay dưới kháng cự: mục tiêu gần hơn stop.",false,"XẤU"],["PAGAINST","Hammer giữa xu hướng giảm mạnh, không có hỗ trợ: giá giảm tiếp.",false,"XẤU"],["PCHOP","Giằng co, nến nhỏ, volume nhỏ: mẫu nến gì cũng không đáng tin.",false,"XẤU"]]},
+ {h:"Ví dụ ĐẸP chiều bán: shooting star tại kháng cự",p:"Giá tăng lên kháng cự 20992-21000. Shooting star đâm lên 21006 rồi đóng cửa thấp, volume lớn. Cây sau phá đáy, vào short ở 20982. Stop 21007 (25 điểm = 50$). Mục tiêu 20945 (37 điểm = 74$). Tỷ lệ khoảng 1:1.5.",ch:"PSHORT",
+  cmp:[["PSHORT","Tại kháng cự, nến sau phá đáy: được vào short.",true,"ĐẸP"],["PMID","Không có mức giá: bỏ qua.",false,"XẤU"]]}
+],qs:[
+ {q:"Hammer này có nên mua không?",ch:"PMIDQ",o:["Không, nó nằm giữa đường, không có hỗ trợ","Có, hammer luôn là tín hiệu mua"],a:0,w:"Không có hỗ trợ bên dưới nên hammer này không có ý nghĩa. Mẫu nến chỉ có giá trị tại mức giá.",wc:"PMID"},
+ {q:"Hammer tại hỗ trợ, volume lớn. Bước tiếp theo là gì?",ch:"PGOODQ",o:["Chờ cây sau phá đỉnh hammer rồi mới mua","Mua ngay khi hammer vừa đóng cửa","Bán vì giá đang giảm"],a:0,w:"Chờ xác nhận: cây sau phá đỉnh hammer thì vào long, stop dưới râu hammer.",wc:"PGOOD"},
+ {q:"Vào long ở 21003, stop 20969. Kháng cự ở 21004. Có nên vào không?",ch:"PUNDERQ",o:["Không, ngay dưới kháng cự, không còn chỗ chạy","Có, bullish engulfing rất đẹp"],a:0,w:"Stop 34 điểm mà mục tiêu chỉ vài điểm tới kháng cự. Tỷ lệ dưới 1:1 là lệnh xấu dù nến đẹp.",wc:"PUNDER"},
+ {q:"Hình nào là chỗ được vào lệnh?",oc:["PGOOD","PAGAINST"],o:["PGOOD","PAGAINST"],a:0,w:"Hình A: hammer tại hỗ trợ và có nến xác nhận. Hình B: hammer giữa xu hướng giảm mạnh, không có hỗ trợ, giá giảm tiếp.",wc:"PGOOD"},
+ {q:"Hammer tại hỗ trợ, nhưng cây sau đóng cửa thấp hơn, không phá đỉnh. Làm gì?",ch:"PWAIT",o:["Không vào, chưa có xác nhận","Mua vì đã có hammer"],a:0,w:"Không có cây phá đỉnh thì chưa có tín hiệu. Ở ví dụ này giá giảm tiếp xuyên qua hỗ trợ.",wc:"PWAIT"},
+ {q:"Shooting star tại kháng cự, cây sau phá đáy. Stop đặt ở đâu?",ch:"PSHORT",o:["Trên râu của shooting star","Dưới đáy của shooting star","Không cần stop"],a:0,w:"Short thì stop đặt trên râu trên của shooting star (21007). Nếu giá lên qua đó, mẫu nến đã sai.",wc:"PSHORT"},
+ {q:"Thị trường giằng co, nến nhỏ, volume nhỏ. Có nên vào theo mẫu morning star này không?",ch:"PCHOPQ",o:["Không, lúc giằng co mẫu nến không đáng tin","Có, morning star là tín hiệu tăng"],a:0,w:"Khi giằng co, mọi mẫu nến đều dễ sai. Đứng ngoài chờ thị trường có hướng.",wc:"PCHOP"},
+ {q:"Mẫu nến đứng một mình (không xét mức giá) đúng khoảng bao nhiêu lần?",ch:"PMIDQ",o:["Khoảng 45-50%, gần như tung đồng xu","Khoảng 80-90%","Luôn luôn đúng"],a:0,w:"Kiểm tra trên SPY, QQQ 5 phút: mẫu nến một mình không có lợi thế. Phải kết hợp mức giá, xác nhận và tỷ lệ lời lỗ.",wc:"PMID"}
+]});
+})();
+
+</script>
+<script>
 {
 const UNITS=window.UNITS||[], C=window.C||{};
 const $=s=>document.querySelector(s);
