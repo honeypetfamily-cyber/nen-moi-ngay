@@ -1978,6 +1978,99 @@ lessons.push({t:"Khi nào vào lệnh, khi nào KHÔNG",learn:[
 
 </script>
 <script>
+// Nến Mỗi Ngày - content part 16: ví dụ "vào được / không vào" cho mọi bài còn thiếu
+(function(){
+const C=window.C,U=window.UNITS;
+const mir=a=>a.map(([o,h,l,c])=>[210-o,210-l,210-h,210-c]);
+// ---- hình mới ----
+const F=C.FIB.c,top=F.findIndex(r=>r[1]>=21100);
+C.FIBBAD={c:F.slice(0,top+1).concat([[21098,21099,21080,21082],[21082,21084,21062,21064],[21064,21066,21046,21048],[21048,21050,21030,21032],[21032,21034,21012,21014],[21014,21016,20996,20998]]),
+ lines:C.FIB.lines,marks:[{i:top+4,t:"Thủng 61.8%",dn:true}]};
+C.MACHOP={c:[[21000,21008,20994,21006],[21006,21010,20996,20998],[20998,21006,20992,21004],[21004,21009,20995,20997],[20997,21005,20993,21003],[21003,21008,20994,20996],[20996,21004,20991,21002],[21002,21007,20993,20995],[20995,21003,20990,21001],[21001,21006,20992,20994]],
+ ma:[21000,21001,21000,21001,21000,21000,20999,21000,20999,20999],marks:[{i:6,t:"Cắt qua MA liên tục",dn:true}]};
+C.FWBREAK={c:mir(C.WBREAK.c),segs:C.WBREAK.segs.map(s=>({...s,y1:210-s.y1,y2:210-s.y2})),marks:[{i:10,t:"Phá lên"}]};
+C.SPRINGFAIL={c:C.SPRING.c.slice(0,8).concat([[100.4,100.8,99.2,99.4],[99.4,99.6,98.2,98.4]]),vol:[40,45,50,42,40,44,52,90,70,80],lines:C.SPRING.lines,marks:[{i:7,t:"Spring?",dn:true},{i:9,t:"Thủng tiếp",dn:true}]};
+C.GAPGO={c:[[100,101,99.6,100.8],[100.8,101.5,100.4,101.2],[102.8,104,102.6,103.8],[103.8,104,103,103.2],[103.2,103.5,102.7,103.4],[103.4,104.8,103.3,104.6],[104.6,105.6,104.4,105.4]],
+ zones:[{y1:101.2,y2:102.8,i:1,l:"Gap up",col:"b"}],marks:[{i:4,t:"Hồi giữ trên gap",dn:true},{i:5,t:"Vào"}]};
+C.GAPFADE={c:[[100,101,99.6,100.8],[100.8,101.5,100.4,101.2],[102.8,104.2,102.6,104],[104,104.1,102.4,102.6],[102.6,102.7,101.3,101.5],[101.5,101.7,100.6,100.9]],
+ zones:[{y1:101.2,y2:102.8,i:1,l:"Gap up",col:"b"}],marks:[{i:2,t:"Mua đuổi",dn:false},{i:4,t:"Lấp gap",dn:true}]};
+const G="ĐẸP: VÀO ĐƯỢC",B="XẤU: KHÔNG VÀO";
+// [unit, lesson, tiêu đề, giải thích, hình đẹp, chú thích đẹp, hình xấu, chú thích xấu, tag xấu?]
+const X=[
+["u0",4,"Mua ở sàn, đừng mua giữa đường","Sàn chỉ có ích khi giá về tới sàn và có dấu hiệu bật lên. Giữa đường không có sàn thì không có lý do để mua.","SUPPIN","Giá về sàn, râu dưới dài, bật lên: chỗ đáng chú ý để mua.","MIDPIN","Râu dài nhưng giữa đường, không có sàn: bỏ qua."],
+["u1",2,"Râu dài ở đâu thì vào được?","Râu dưới dài tại hỗ trợ, cây sau phá đỉnh: vào được. Râu dài giữa đường: chỉ là nhiễu.","PGOOD","Râu dài tại hỗ trợ, có cây xác nhận: vào long.","PMID","Râu dài giữa đường, không có mức giá: bỏ qua."],
+["u1",3,"Thân lớn: lúc nào theo, lúc nào không","Nến thân lớn phá qua trần là lực thật. Nhưng thân nhỏ dần, xen màu khi tới trần là lực mua đang hết.","MGOOD","Thân lớn đóng trên trần, cây sau giữ được: vào long.","MLOSS","Tới trần với nến nhỏ dần, xen màu, râu dài: đừng mua."],
+["u1",4,"Một nến chưa đủ: cần bối cảnh","Cùng một cây hammer, ở hỗ trợ với xu hướng và volume ủng hộ thì vào được, ở giữa đường thì không.","CGOOD","Hammer tại hỗ trợ, nhiều yếu tố ủng hộ: vào được.","MIDPIN","Cây nến đẹp nhưng không có mức giá: bỏ qua."],
+["c1",4,"Nhận diện xong, hỏi tiếp: ở đâu?","Gọi đúng tên mẫu nến mới là bước 1. Bước 2 luôn là: nó có nằm ở mức giá và còn chỗ chạy không?","EGOOD","Engulfing tại hỗ trợ, còn xa kháng cự: vào được.","PUNDER","Engulfing ngay dưới kháng cự, không còn chỗ chạy: bỏ qua."],
+["k1",0,"Thân to: theo khi phá, đừng đuổi khi tới trần","Thân to đóng qua trần thì đáng theo. Thân to lao thẳng vào trần sau chuỗi tăng dài thì là đuổi giá.","MGOOD","Thân to phá trần, cây sau giữ: vào long.","MBAD","Thân to đâm vào kháng cự sau chuỗi tăng: đừng đuổi."],
+["k1",1,"Thân lớn dần hay nhỏ dần trước khi vào","Thân lớn dần theo hướng của mình là lực đang mạnh. Thân nhỏ dần khi tới kháng cự là lực mua yếu, đừng mua ở đó.","GROW","Thân xanh lớn dần: lực mua mạnh, có thể theo ở nhịp hồi.","SHRINK","Thân nhỏ dần khi tới kháng cự: đừng mua."],
+["k1",2,"Râu từ chối: chờ cây xác nhận","Râu từ chối tại mức giá chỉ là bước 1. Cây sau đi đúng hướng mới vào.","REJOK","Từ chối tại hỗ trợ, cây sau tăng tiếp: vào long.","REJBAD","Từ chối nhưng cây sau không đi tiếp: không vào."],
+["k1",3,"Không đóng cửa qua được trần thì short, đóng qua rồi thì thôi","Giá chạm trần nhiều lần mà không đóng cửa qua được: có thể short khi đổi màu. Nhưng khi đã đóng cửa hẳn trên trần thì đừng short nữa.","WICKS","Ba lần râu trên mà không đóng qua, rồi rơi: short được.","CLOSEAB","Đã đóng cửa trên kháng cự: đừng short.","XẤU: KHÔNG SHORT"],
+["u2",0,"Uptrend thì mua ở đâu?","Trong uptrend, mua ở nhịp hồi về đáy cao hơn (HL), không mua ở đỉnh. Khi giá lộn xộn, không có HH và HL rõ: đứng ngoài.","PULLBACK","Uptrend, giá hồi về và giữ đáy HL: chỗ mua.","CHOP","Không có đỉnh đáy rõ ràng: đứng ngoài."],
+["u2",1,"Đáy HL còn giữ thì còn mua","Còn giữ đáy HL gần nhất thì xu hướng tăng vẫn còn. Đáy HL bị thủng thì đừng mua nữa.","UP","HH và HL nối tiếp: mua ở nhịp hồi.","BREAKHL","Thủng đáy HL gần nhất: xu hướng tăng đã hỏng, không mua."],
+["u2",2,"Momentum mạnh hay giằng co?","Ngày có nhiều dấu hiệu momentum (nhiều nến xanh, thân lớn, đóng gần đỉnh) thì mua nhịp hồi. Ngày giằng co thì bỏ qua.","R_TREND","Chart thật: trend khỏe, mua nhịp hồi.","R_CHOP","Chart thật: giằng co, vào gì cũng dễ thua."],
+["u2",3,"Xu hướng yếu: đừng theo","Lên 2 nến rồi mất, lặp lại nhiều lần là xu hướng yếu. Chỉ theo khi HH và HL đi đều.","TIGHT","Nhịp hồi nhỏ, đều: xu hướng khỏe, theo được.","CHOP","Lên rồi mất liên tục: đừng theo."],
+["u2",4,"Momentum để đọc, vị trí để vào","Momentum mạnh không phải là lệnh. Đuổi theo cây nến to giữa đường là lệnh xấu. Chờ giá về mức giá rồi mới vào.","CGOOD","Momentum tốt và giá về hỗ trợ: vào được.","CHASE","Đuổi theo nến tăng to giữa đường: không vào."],
+["s1",0,"Mua ở đỉnh sóng cũ đã thành sàn","Đỉnh sóng cũ bị phá sẽ thành sàn. Giá về đó rồi bật: mua được. Một đỉnh nhỏ chạm 1 lần thì không đáng tin.","BUYSUP","Kháng cự cũ thành hỗ trợ, giá về test: vùng mua.","WEAK1","Mức yếu, chỉ chạm 1 lần: không đủ lý do."],
+["s1",1,"Range: mua ở đáy, bán ở đỉnh, bỏ qua giữa","Trong range, chỉ mua gần đáy range và bán gần đỉnh range. Giữa range là chỗ dễ thua nhất.","RANGE","Giá về gần đáy range: chú ý mua, stop dưới đáy range.","ORMID","Giá ở giữa vùng: không có lợi thế, đứng ngoài."],
+["s1",2,"Hồi thì mua, đảo chiều thì thôi","Nhịp hồi giữ được đáy HL cũ là chỗ mua. Thủng đáy HL là có thể đảo chiều, không mua nữa.","PULLBACK","Hồi về, giữ đáy HL: mua được.","BREAKHL","Thủng đáy HL: có thể đảo chiều, không mua."],
+["s1",3,"Khung lớn quyết định hướng","Khung lớn tăng thì tìm chỗ mua trên khung nhỏ. Đừng short ở kháng cự nhỏ khi khung lớn đang tăng.","BUYSUP","Khung lớn tăng, mua ở hỗ trợ trên khung nhỏ.","SHORTRES","Short ngược xu hướng khung lớn: dễ thua."],
+["s1",5,"Gap: chờ hồi, đừng đuổi","Sau gap up, chờ giá hồi mà vẫn giữ trên gap rồi mới mua. Mua đuổi ngay cây đầu dễ bị lấp gap. (Gap-and-go đã kiểm tra trên dữ liệu: không có lợi thế, chỉ để đọc.)","GAPGO","Gap up, hồi nhẹ mà giữ trên gap, rồi tăng: chỗ vào.","GAPFADE","Mua đuổi cây đầu, giá quay xuống lấp gap: không vào."],
+["u3",0,"Sàn bị phá thành trần: short ở đó","Khi sàn bị phá, giá quay lên test lại thường gặp bán. Đó là chỗ short. Giữa đường thì không có gì.","FLIP","Sàn cũ thành trần, giá test lại rồi giảm: short được.","MIDPIN","Giữa đường, không có mức: bỏ qua."],
+["u3",1,"Chỉ vào ở mức mạnh","Mức chạm 2 lần trở lên hoặc đỉnh/đáy hôm qua là mức mạnh. Đỉnh nhỏ chạm 1 lần là mức yếu.","SUPP","Hỗ trợ chạm nhiều lần: mức mạnh, đáng chú ý.","WEAK1","Chỉ chạm 1 lần: mức yếu, bỏ qua."],
+["u3",2,"Mức của ngày: giữ thì mua, thủng thì thôi","Đáy hôm qua là mức mạnh. Giá về và giữ được: mua. Đóng cửa thủng: không mua nữa.","R_HOLD","Chart thật: đáy hôm qua giữ, giá bật lên.","R_BREAK","Chart thật: đóng cửa dưới đáy hôm qua, đừng mua."],
+["u3",3,"Râu đâm qua vùng thì được, đóng cửa qua thì không","Râu đâm qua vùng hỗ trợ là bình thường. Đóng cửa hẳn bên dưới vùng thì vùng đã thủng.","SUPPZONE","Râu đâm qua nhưng đóng lại trong vùng: vẫn là hỗ trợ.","BRKDN","Đóng cửa dưới hỗ trợ: đã thủng, không mua."],
+["u3",5,"Đỉnh, đáy sóng: chỗ vào thật","Đỉnh sóng cũ đã bị phá là mức đáng tin để vào. Một đỉnh nhỏ chạm 1 lần thì không.","BUYSUP","Đỉnh sóng cũ thành sàn: vùng mua.","WEAK1","Mức yếu chạm 1 lần: bỏ qua."],
+["u3",6,"Downtrend: short ở đỉnh thấp dần","Trong downtrend, short khi giá hồi lên đỉnh thấp hơn (LH) hoặc kháng cự. Đừng short ở kháng cự khi thị trường đang tăng.","DTABCW","Downtrend, giá hồi lên đỉnh LH cuối: short được.","SHORTRES","Short ở kháng cự trong uptrend: ngược xu hướng.","XẤU: KHÔNG SHORT"],
+["u3",7,"Vẽ ở khung lớn, vào ở khung nhỏ","Vùng vẽ trên khung lớn là nơi chờ. Vào khi khung nhỏ cho tín hiệu tại vùng đó, không phải giữa đường.","BUYSUP","Giá về vùng của khung lớn, khung nhỏ bật lên: vào.","MIDPIN","Tín hiệu khung nhỏ nhưng xa mọi vùng: bỏ qua."],
+["u3",8,"Vùng đi ngang lâu và lật vai trò","Sàn bị phá thành trần: short khi test lại. Giữa vùng đi ngang thì nến nào cũng nhiễu.","FLIP","Sàn thành trần, test lại rồi giảm: short được.","IBAD","Tín hiệu giữa vùng giằng co: bỏ qua."],
+["u3",9,"MA và Fibonacci: khi nào dùng được","Trong uptrend, giá hồi về MA hoặc vùng 50-61.8% rồi giữ: chỗ mua. Khi giá cắt qua MA liên tục, hoặc thủng 61.8%, thì bỏ. (Fibonacci chưa được kiểm tra trên dữ liệu.)","FIB","Hồi về 61.8% rồi tăng tiếp: chỗ mua.","FIBBAD","Thủng 61.8% đi thẳng xuống: không mua."],
+["v1",0,"Volume giúp chọn cú phá","Phá kháng cự với nến to và volume lớn: đáng tin. Đi lên kháng cự với volume nhỏ dần: lực yếu.","VBRK","Nến to, volume lớn phá kháng cự: vào được.","VAPP","Tới kháng cự với volume yếu: đừng mua."],
+["v1",1,"Breakout: volume lớn mới theo","Volume lớn khi phá là có người tham gia. Volume nhỏ khi phá dễ là phá giả.","VOLBREAK","Phá kèm volume lớn: theo được.","VOLFAKE","Phá với volume nhỏ: dễ quay lại, không theo."],
+["v1",2,"Volume lớn tại hỗ trợ","Volume vọt lên khi giá chạm hỗ trợ và bật: người mua lớn vào. Giá bám sát hỗ trợ mà không bật: dễ thủng.","VOLCLIMAX","Volume lớn, bật khỏi hỗ trợ: chú ý mua.","HUG","Bám sát hỗ trợ không bật, rồi thủng: không mua."],
+["v1",3,"Hồi volume nhỏ thì mua, thủng đáy thì thôi","Nhịp hồi với volume nhỏ trong uptrend là nghỉ, mua được. Nhưng nếu hồi thủng đáy HL thì xu hướng đã hỏng.","VOLPULL","Hồi volume nhỏ: chỗ mua.","BREAKHL","Hồi thủng đáy HL: không mua."],
+["c2",0,"Volume tại kháng cự: theo hay đứng ngoài","Volume lớn và nến to khi phá kháng cự: theo được. Volume nhỏ dần khi tới kháng cự: đừng mua, có thể chờ short.","VBRK","Phá với nến to, volume lớn: vào long.","VAPP","Volume yếu dần ở kháng cự: không mua."],
+["w1",0,"WRB: theo khi giữ, đừng đuổi cao trào","WRB phá range rồi giá giữ trên giá mở cửa WRB: theo được. WRB cực to sau chuỗi dài là cao trào, đuổi theo dễ thua.","RET","Hồi không đóng dưới giá mở WRB: vào theo hướng WRB.","CLIMAX","WRB cao trào cuối chuỗi: đừng đuổi."],
+["w1",1,"Ba kiểu WRB: kiểu nào vào được","WRB phá range là tín hiệu theo. WRB cao trào là dấu hiệu sắp hết lực, không đuổi.","RANGEBO","WRB phá range: theo được.","CLIMAX","WRB cao trào: không đuổi."],
+["t1",2,"Kênh giá: mua cạnh dưới","Trong kênh tăng, mua khi giá về cạnh dưới. Đường bị giá cắt qua lại nhiều lần thì không còn giá trị.","CHANNEL","Giá về cạnh dưới kênh: chỗ mua.","TLINVALID","Giá cắt qua đường nhiều lần: đường vô giá trị."],
+["u5",0,"Rising wedge: chờ gãy rồi mới short","Short bên trong nêm đang tăng là sai. Chờ giá phá xuống khỏi cạnh dưới.","WBREAK","Nêm gãy xuống: short được.","WEDGE","Còn trong nêm đang tăng: chưa short.","XẤU: CHƯA SHORT"],
+["u5",1,"Falling wedge: chờ phá lên","Mua bên trong nêm đang giảm là đỡ dao rơi. Chờ giá phá lên khỏi cạnh trên.","FWBREAK","Nêm giảm bị phá lên: mua được.","FWEDGE","Còn trong nêm đang giảm: chưa mua.","XẤU: CHƯA MUA"],
+["u5",2,"RSI chỉ là phụ","RSI thấp không phải lệnh mua. Chỉ dùng khi giá đã ở hỗ trợ và có nến xác nhận.","CGOOD","RSI, hỗ trợ, nến cùng ủng hộ: vào được.","CBAD","Chỉ có RSI, không có mức giá: bỏ qua."],
+["u5",3,"Phân kỳ: cần mức giá và nến","Phân kỳ một mình không phải lệnh. Phân kỳ tại kháng cự kèm nến từ chối thì mới đáng short.","CSHORT","Kháng cự + nến từ chối + RSI yếu: short được.","DIV","Chỉ có phân kỳ, giá vẫn tăng: chưa short.","XẤU: CHƯA SHORT"],
+["x1",0,"Đếm yếu tố trước khi vào","Đủ 3-4 yếu tố trở lên mới vào. Chỉ 1-2 yếu tố thì bỏ qua.","CGOOD","5/5 yếu tố: vào được.","CMIX","2/5 yếu tố: bỏ qua."],
+["x1",1,"Long đẹp và long nên bỏ","Long đẹp: xu hướng, hỗ trợ, nến, volume, RSI cùng ủng hộ. Thiếu nhiều yếu tố thì bỏ.","CGOOD","Long 5/5: vào được.","CMIX","Long 2/5: bỏ qua."],
+["x1",2,"Short đẹp và short nên bỏ","Short đẹp: downtrend, kháng cự, nến từ chối, volume, RSI. Không có yếu tố nào thì không vào.","CSHORT","Short 5/5: vào được.","CBAD","0-1/5: không vào."],
+["x1",3,"Bẫy 'nến đẹp'","Nến đẹp mà giữa đường là bẫy. Cần mức giá trước, nến sau.","CGOOD","Nến đẹp tại hỗ trợ: vào được.","MIDPIN","Nến đẹp giữa đường: bỏ qua."],
+["u4",0,"FBL: phá giả thì vào, phá thật thì thôi","Giá đâm qua mức rồi đóng cửa quay lại bên trong: FBL, vào ngược lại. Đóng cửa hẳn bên ngoài là phá thật, đừng bắt ngược.","FBL","Thủng rồi đóng cửa lại trên hỗ trợ: vào long.","BRKDN","Đóng cửa dưới hỗ trợ: phá thật, không long."],
+["u4",1,"FBR: chờ test lại","FBR: phá giả rồi test lại kháng cự mà giảm: short. Nếu phá lên với volume lớn và giữ được: phá thật, đừng short.","FBR","Phá giả, test lại rồi giảm: short được.","VOLBREAK","Phá với volume lớn, giữ được: không short.","XẤU: KHÔNG SHORT"],
+["u4",2,"Bắt râu lúc mở cửa","Phá vùng mở cửa rồi quay lại ngay: phá giả, có thể vào ngược. Phá rồi giữ được: phá thật, đừng bắt ngược.","R_FBO","Chart thật: phá lên rồi quay lại dưới, phá giả.","R_BO","Chart thật: phá lên và giữ được, đừng bắt ngược.","XẤU: ĐỪNG BẮT NGƯỢC"],
+["u4",3,"FBL chỉ ở mức thật, không trong wedge","FBL tại kháng cự thật thì vào được. Bên trong nêm đang tăng thì đừng short từng đỉnh.","FBLTOP","FBL tại kháng cự thật: short được.","WEDGE","Trong nêm đang tăng: không short.","XẤU: KHÔNG SHORT"],
+["a1",0,"Signal bar: ở đâu mới đáng vào","Signal bar tốt nằm tại mức giá, vào bằng buy stop trên đỉnh nó. Signal bar giữa đường thì bỏ qua.","SIG","Signal bar tại hỗ trợ, buy stop trên đỉnh: vào được.","MIDPIN","Signal bar giữa đường: bỏ qua."],
+["a1",1,"H2: trong trend mới dùng","H2 trong uptrend là chỗ mua phổ biến. Trong thị trường giằng co thì H1, H2 không có ý nghĩa.","H2","H2 trong uptrend: vào được.","CHOP","Giằng co: không đếm H1, H2."],
+["a1",2,"Người bị kẹt: vào phía ngược họ","Khi người bán bị kẹt dưới hỗ trợ (phá giả), vào long. Đuổi theo nến to giữa đường là tự biến mình thành người bị kẹt.","FBL","Người bán bị kẹt dưới hỗ trợ: vào long.","CHASE","Đuổi nến to giữa đường: dễ bị kẹt."],
+["a1",3,"Trend thì theo, range thì đánh biên","Trong trend: mua nhịp hồi. Trong range: không mua bán ở giữa.","R_TREND","Chart thật: trend, mua nhịp hồi.","ORMID","Giữa range: đứng ngoài."],
+["a1",4,"Tình huống: vào hay không","Breakout rồi hồi về mức cũ, có signal bar: vào được. Đuổi nến to: không.","BOPB","Phá lên, hồi về mức cũ có signal bar: vào được.","CHASE","Đuổi nến to: không vào."],
+["a2",1,"Spring: vào khi giá quay lại trong range","Spring tốt: thủng đáy range rồi đóng cửa quay lại trong range. Nếu giá đi tiếp xuống thì không phải spring.","SPRING","Thủng đáy range rồi quay lại: chú ý long.","SPRINGFAIL","Thủng rồi xuống tiếp: không phải spring, không long."],
+["a2",2,"Upthrust: short khi quay lại dưới đỉnh range","Upthrust: vượt đỉnh range rồi đóng cửa quay lại bên dưới. Phá lên với volume lớn và giữ được thì là phá thật.","UPTHRUST","Vượt đỉnh range rồi quay lại: chú ý short.","VOLBREAK","Phá lên, volume lớn, giữ được: không short.","XẤU: KHÔNG SHORT"],
+["a2",3,"Test sau spring: volume nhỏ mới vào","Sau spring, giá test lại đáy với volume nhỏ mà giữ được: vào. Test mà thủng tiếp: bỏ.","WTEST","Test lại với volume nhỏ, giữ được: vào long.","SPRINGFAIL","Test thủng tiếp: không vào."],
+["a3",1,"Chọn cách vào lệnh","Breakout rồi hồi về test có signal bar: vào an toàn hơn. Đặt lệnh limit bắt dao rơi: dễ khớp lúc đang rơi mạnh.","BOPB","Breakout, hồi test có signal bar: vào được.","LIMITRISK","Limit mua khi giá đang rơi mạnh: tránh."],
+["a3",2,"Stop và mục tiêu hợp lý","Stop ở chỗ ý tưởng sai, mục tiêu tới mức kế tiếp và xa ít nhất bằng stop. Mục tiêu bị kháng cự chặn gần hơn stop: bỏ.","RR15","Stop dưới mức, mục tiêu 1.5 lần stop: vào được.","PUNDER","Kháng cự ngay trên đầu, mục tiêu gần hơn stop: bỏ."],
+["a3",4,"Vào hay không: tình huống thật","Đủ yếu tố tại mức giá: vào. Đuổi giá giữa đường: không.","CGOOD","Đủ yếu tố tại hỗ trợ: vào được.","CHASE","Đuổi giá giữa đường: không vào."],
+["u7",1,"Stop đặt đúng chỗ","Stop đặt ở chỗ ý tưởng sai (dưới mức hỗ trợ). Dời stop ra xa khi giá chạy ngược là phá luật.","RR15","Stop dưới mức, không dời: đúng.","STOPMOVE","Dời stop xa hơn khi giá ngược: sai luật.","XẤU: ĐỪNG LÀM"]
+];
+let n=0;
+for(const [uid,li,h,p,g,gc,b,bc,bt] of X){
+ const u=U.find(x=>x.id===uid);if(!u||!u.lessons[li]||!C[g]||!C[b]){console.warn("skip",uid,li,g,b);continue}
+ const l=u.lessons[li];
+ l.learn.push({h,p,cmp:[[g,gc,true,G],[b,bc,false,bt||B]]});
+ l.qs.push({q:"Hình nào là chỗ được vào lệnh?",oc:[g,b],o:[g,b],a:0,w:`${gc} Hình còn lại: ${bc}`,wc:g});
+ n++;
+}
+window.EXAMPLES_ADDED=n;
+})();
+
+</script>
+<script>
 {
 const UNITS=window.UNITS||[], C=window.C||{};
 const $=s=>document.querySelector(s);
